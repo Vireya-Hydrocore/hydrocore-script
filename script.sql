@@ -45,7 +45,7 @@ CREATE TABLE eta (
   capacidade DECIMAL(12,4),
   telefone VARCHAR(13) UNIQUE,
   cnpj VARCHAR(19) UNIQUE,
-  id_endereco INTEGER REFERENCES endereco(id)
+  id_endereco INTEGER REFERENCES endereco(id) ON DELETE CASCADE
 );
 
 
@@ -59,7 +59,7 @@ CREATE TABLE cargo (
   id SERIAL PRIMARY KEY,
   nome VARCHAR(40) NOT NULL UNIQUE,
   acesso INTEGER NOT NULL CHECK(acesso IN (1, 2, 3, 4)),
-  id_eta INTEGER REFERENCES ETA(id)
+  id_eta INTEGER REFERENCES ETA(id) ON DELETE CASCADE
 );
 
 
@@ -110,8 +110,8 @@ CREATE TABLE processo (
   data_processo_inicial DATE,
   volume_dagua_inicio DECIMAL(12,4),
   status VARCHAR(20) CHECK(status = 'Correto' or status= 'Incorreto'),
-  id_eta INTEGER REFERENCES eta(id),
-  id_documentos INTEGER REFERENCES documentos(id),
+  id_eta INTEGER REFERENCES eta(id) ON DELETE CASCADE,
+  id_documentos INTEGER REFERENCES documentos(id) ON DELETE CASCADE,
   tipo_agua VARCHAR(20) CHECK(tipo_agua = 'Tratamento' or tipo_agua='Reversao')
 );
 
@@ -122,7 +122,7 @@ CREATE TABLE teste_do_jarro_completo (
   porcentagem DECIMAL(8,4) NOT NULL,
   hora_fim TIME NOT NULL,
   responsavel VARCHAR(80) ,
-  id_processo INTEGER REFERENCES processo(id) 
+  id_processo INTEGER REFERENCES processo(id) ON DELETE CASCADE 
 );
 
 
@@ -132,8 +132,8 @@ CREATE TABLE parametro_teste (
   unidade_medida VARCHAR(10) NOT NULL,
   nome VARCHAR(30) NOT NULL,
   momento VARCHAR(20) CHECK(momento='Entrada' or momento='Saida'),
-  id_teste_do_jarro_completo INTEGER REFERENCES teste_do_jarro_completo(id),
-  id_parametro_aceitaveis INTEGER REFERENCES parametros_finais_aceitaveis(id)
+  id_teste_do_jarro_completo INTEGER REFERENCES teste_do_jarro_completo(id) ON DELETE CASCADE,
+  id_parametro_aceitaveis INTEGER REFERENCES parametros_finais_aceitaveis(id) ON DELETE CASCADE
 );
 
 
@@ -144,8 +144,8 @@ CREATE TABLE funcionario (
   data_admissao DATE NOT NULL,
   data_nascimento DATE NOT NULL,
   senha VARCHAR(255) NOT NULL,
-  id_eta INTEGER REFERENCES eta(id),
-  id_cargo INTEGER REFERENCES cargo(id)
+  id_eta INTEGER REFERENCES eta(id) ON DELETE CASCADE,
+  id_cargo INTEGER REFERENCES cargo(id) ON DELETE CASCADE
 );
 
 
@@ -154,7 +154,7 @@ CREATE TABLE admin (
   nome VARCHAR(80) NOT NULL,
   email VARCHAR(40) NOT NULL,
   senha VARCHAR(255) NOT NULL, 
-  id_eta INTEGER REFERENCES eta(id)
+  id_eta INTEGER REFERENCES eta(id) ON DELETE CASCADE
 );
 
 
@@ -163,8 +163,8 @@ CREATE TABLE estoque (
   quantidade INTEGER NOT NULL CHECK(quantidade>=0),
   data_validade DATE NOT NULL,
   min_possivel_estocado INTEGER,
-  id_produto INTEGER NOT NULL REFERENCES produto(id),
-  id_eta INTEGER NOT NULL REFERENCES eta(id)
+  id_produto INTEGER NOT NULL REFERENCES produto(id) ON DELETE CASCADE,
+  id_eta INTEGER NOT NULL REFERENCES eta(id) ON DELETE CASCADE
 );
 
 
@@ -174,9 +174,9 @@ CREATE TABLE pagamento (
   data_pagamento DATE,
   valor_pago DECIMAL(12,2),
   status VARCHAR(20) NOT NULL CHECK(status='Pago' or status='Pendente' or status='Atrasado'),
-  id_plano INTEGER REFERENCES plano(id),
-  id_forma_pagamento INTEGER REFERENCES forma_pagamento(id),
-  id_eta INTEGER REFERENCES eta(id)
+  id_plano INTEGER REFERENCES plano(id) ON DELETE CASCADE,
+  id_forma_pagamento INTEGER REFERENCES forma_pagamento(id) ON DELETE CASCADE,
+  id_eta INTEGER REFERENCES eta(id) ON DELETE CASCADE
 );
 
 
@@ -184,7 +184,7 @@ CREATE TABLE aviso (
   id SERIAL PRIMARY KEY,
   descricao VARCHAR(255) NOT NULL,
   data_ocorrencia DATE default(current_date),
-  id_prioridade INTEGER NOT NULL REFERENCES prioridade(id)
+  id_prioridade INTEGER NOT NULL REFERENCES prioridade(id) ON DELETE CASCADE
 );
 
 
@@ -194,16 +194,16 @@ CREATE TABLE tarefa (
   data_criacao DATE default(current_date),
   data_conclusao DATE,
   situacao VARCHAR(20) NOT NULL CHECK(situacao='Pendente' or situacao='Em Andamento' or situacao='Concluida') ,
-  id_funcionario INTEGER REFERENCES funcionario(id),
-  id_prioridade INTEGER REFERENCES prioridade(id)
+  id_funcionario INTEGER REFERENCES funcionario(id) ON DELETE CASCADE,
+  id_prioridade INTEGER REFERENCES prioridade(id) ON DELETE CASCADE
 );
 
 CREATE TABLE uso_produto_processo (
   id SERIAL PRIMARY KEY,
   quantidade_usada DECIMAL(12,4) NOT NULL,
   unidade_medida VARCHAR(10) NOT NULL,
-  id_processo INTEGER  NOT NULL REFERENCES processo(id),
-  id_produto INTEGER  NOT NULL REFERENCES produto(id)
+  id_processo INTEGER  NOT NULL REFERENCES processo(id) ON DELETE CASCADE,
+  id_produto INTEGER  NOT NULL REFERENCES produto(id) ON DELETE CASCADE
 );
 
 
